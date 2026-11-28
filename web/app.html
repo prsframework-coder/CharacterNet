@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CharacterNet -- Atomic Periodic Table of Chinese Characters</title>
+<meta name="description" content="CharacterNet: 字网 (ZǏWǍNG). The atomic periodic table of Chinese characters. Free, open-source visual decomposition under CC BY 4.0.">
+<style>
+  :root {
+    --ink: #111111;
+    --muted: #595959;
+    --accent: #004682;
+    --accent-hover: #003361;
+    --bg: #f5f5f5;
+    --card: #ffffff;
+    --border: #cccccc;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.5;
+    padding: 40px 20px;
+    display: flex;
+    justify-content: center;
+  }
+
+  /* Skip Link (Invisible until keyboard Tab focus) */
+  .skip-link {
+    position: absolute;
+    left: -9999px;
+    top: 10px;
+    background: var(--ink);
+    color: #ffffff;
+    padding: 12px 20px;
+    font-size: 14px;
+    font-weight: 700;
+    text-transform: uppercase;
+    text-decoration: none;
+    z-index: 1000;
+  }
+  .skip-link:focus {
+    left: 10px;
+  }
+
+  /* Visually Hidden (Screen Reader Only) */
+  .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  /* Keyboard Focus Indicators */
+  a:focus-visible,
+  button:focus-visible,
+  input:focus-visible {
+    outline: 3px solid var(--ink);
+    outline-offset: 2px;
+  }
+
+  .wrap { max-width: 800px; width: 100%; background: var(--card); padding: 40px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+  
+  /* Header */
+  header { margin-bottom: 40px; border-bottom: 2px solid var(--ink); padding-bottom: 20px; display: flex; justify-content: space-between; align-items: flex-start; gap: 15px; flex-wrap: wrap; }
+  .logo { font-size: 48px; font-weight: 900; letter-spacing: -1.5px; text-transform: uppercase; line-height: 1; margin-bottom: 12px; color: var(--ink); }
+  .subtitle { font-size: 14px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .subtitle span.zh { font-family: "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 18px; font-weight: 600; letter-spacing: 2px; color: var(--ink); }
+  .back-link { font-size: 13px; font-weight: 700; text-transform: uppercase; color: var(--ink); text-decoration: none; border-bottom: 2px solid var(--ink); padding-bottom: 2px; }
+  .back-link:hover { color: var(--accent); border-color: var(--accent); }
+
+  /* Search Box */
+  .search-box { display: flex; gap: 0; margin-bottom: 40px; border: 2px solid var(--ink); }
+  .search-box input { flex: 1; padding: 16px; font-size: 24px; font-weight: 700; border: none; color: var(--ink); background: #ffffff; min-width: 0; }
+  .search-box input::placeholder { color: #757575; font-weight: 400; opacity: 1; }
+  .search-box button { padding: 0 32px; font-size: 16px; font-weight: 700; background: var(--ink); color: white; border: none; cursor: pointer; text-transform: uppercase; letter-spacing: 1px; }
+  .search-box button:hover { background: #333333; }
+
+  /* Result Area */
+  .result-header { display: flex; flex-direction: column; align-items: center; text-align: center; margin-bottom: 30px; }
+  .big-char-display { font-size: 140px; font-weight: 500; color: #6e6e6e; line-height: 1; margin-bottom: 10px; }
+  .meta-info h2 { font-size: 28px; font-weight: 900; text-transform: uppercase; margin-bottom: 5px; }
+  .meta-info p { font-size: 18px; color: var(--muted); font-weight: 600; }
+
+  /* The Picking List Table */
+  table { width: 100%; border-collapse: collapse; margin-top: 20px; border: 1px solid var(--border); }
+  th, td { padding: 12px 16px; text-align: left; border: 1px solid var(--border); }
+  th { font-size: 12px; font-weight: 700; text-transform: uppercase; background: #f9f9f9; letter-spacing: 0.5px; color: var(--ink); }
+  
+  .col-visual { width: 100px; text-align: center; background: #fafafa; }
+  .col-qty { width: 60px; text-align: center; font-weight: 700; }
+  .col-name { width: 45%; }
+  .col-pinyin { width: 25%; color: var(--accent); font-weight: 700; }
+
+  .piece-icon { font-size: 48px; font-weight: 500; line-height: 1; display: block; margin: 10px 0; }
+
+  /* The PRS Funnel */
+  .funnel { margin-top: 40px; border: 2px dashed var(--muted); padding: 30px; text-align: center; background: #fafafa; }
+  .funnel h3 { font-size: 20px; font-weight: 800; margin-bottom: 10px; text-transform: uppercase; }
+  .funnel p { font-size: 15px; color: var(--muted); margin-bottom: 20px; max-width: 500px; margin-left: auto; margin-right: auto; }
+  .funnel .btn { display: inline-block; padding: 16px 32px; background: var(--accent); color: white; text-decoration: none; font-weight: 700; font-size: 16px; text-transform: uppercase; letter-spacing: 1px; transition: background 0.2s; border: 2px solid var(--ink); }
+  .funnel .btn:hover { background: var(--accent-hover); }
+
+  /* Footer */
+  footer { margin-top: 60px; padding-top: 20px; border-top: 1px solid var(--border); font-size: 12px; color: var(--muted); display: flex; justify-content: space-between; font-weight: 600; text-transform: uppercase; flex-wrap: wrap; gap: 10px; }
+  footer a { color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--ink); }
+  
+  .hidden { display: none; }
+  .error { color: #b00020; font-weight: 700; text-align: center; margin-top: 20px; }
+
+  @media (max-width: 600px) {
+    .wrap { padding: 20px; }
+    .logo { font-size: 34px; }
+    .search-box button { padding: 0 20px; }
+  }
+</style>
+</head>
+<body>
+
+<a href="#main-content" class="skip-link">Skip to main content</a>
+
+<div class="wrap">
+  <header>
+    <div>
+      <h1 class="logo">CHARACTERNET</h1>
+      <div class="subtitle">
+        <span class="zh" lang="zh-CN">字网</span> <span>(ZǏWǍNG) Atomic Periodic Table of Chinese Characters</span>
+      </div>
+    </div>
+    <nav aria-label="Primary">
+      <a href="index.html" class="back-link">← Back to Home</a>
+    </nav>
+  </header>
+
+  <main id="main-content">
+    <form class="search-box" role="search" onsubmit="event.preventDefault(); lookup();">
+      <label for="charInput" class="visually-hidden">Enter a single Chinese character</label>
+      <input type="text" id="charInput" placeholder="Enter a character..." maxlength="1" autocomplete="off">
+      <button type="submit">Find</button>
+    </form>
+
+    <div class="error hidden" id="errorMsg" role="alert">Character not found in CharacterNet database.</div>
+
+    <div id="resultArea" class="hidden" aria-live="polite">
+      
+      <div class="result-header">
+        <div class="big-char-display" id="resChar" lang="zh-CN"></div>
+        <div class="meta-info">
+          <h2 id="resMeaning"></h2>
+          <p id="resPinyin"></p>
+        </div>
+      </div>
+
+      <table>
+        <caption class="visually-hidden">Visual decomposition components for the searched character</caption>
+        <thead>
+          <tr>
+            <th scope="col" class="col-visual">Piece</th>
+            <th scope="col" class="col-qty">Qty</th>
+            <th scope="col" class="col-name">Looks Like</th>
+            <th scope="col" class="col-pinyin">Pinyin</th>
+          </tr>
+        </thead>
+        <tbody id="resTableBody">
+          <!-- Rows injected by JS -->
+        </tbody>
+      </table>
+
+      <section class="funnel" aria-labelledby="app-funnel-heading">
+        <h3 id="app-funnel-heading">Assembly Instructions</h3>
+        <p>Build your very own funny and memorable story using the flat-packed pieces above.</p>
+        <a href="https://prschinese.sg" target="_blank" rel="noopener noreferrer" class="btn">Assemble in PRS CHINESE →</a>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <div>© 2026 CHARACTERNET · CC BY 4.0</div>
+    <div><a href="https://github.com/prsframework-coder/CharacterNet" target="_blank" rel="noopener noreferrer">GITHUB DATASET</a> · <a href="https://prschinese.sg" target="_blank" rel="noopener noreferrer">PRS CHINESE</a></div>
+  </footer>
+</div>
+
+<script>
+
+// ==========================================
+// 1. THE ATOMIC DATABASE (PASTE RAW JSON AS-IS)
+// ==========================================
+
+// Start Data
+
+const RAW_CHARACTERNET_JSON = {
+  "prs_atomic_captured_v2" : "{\"一\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"一\",\"pinyin\":\"yī\",\"label\":\"one; single\"}]},\"乙\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"乙\",\"pinyin\":\"yǐ\",\"label\":\"second; 2nd Heavenly Stem\"}]},\"二\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"二\",\"pinyin\":\"èr\",\"label\":\"two\"}]},\"十\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"十\",\"pinyin\":\"shí\",\"label\":\"ten; complete\"}]},\"丁\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"丁\",\"pinyin\":\"dīng\",\"label\":\"fourth; man; cube\"}]},\"厂\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"厂\",\"pinyin\":\"chǎng\",\"label\":\"factory; cliff\"}]},\"七\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"七\",\"pinyin\":\"qī\",\"label\":\"seven\"}]},\"卜\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"卜\",\"pinyin\":\"bǔ\",\"label\":\"divine; foretell\"}]},\"八\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"八\",\"pinyin\":\"bā\",\"label\":\"eight\"}]},\"人\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"人\",\"pinyin\":\"rén\",\"label\":\"person; human\"}]},\"入\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"入\",\"pinyin\":\"rù\",\"label\":\"enter\"}]},\"儿\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"儿\",\"pinyin\":\"ér\",\"label\":\"child; son\"}]},\"匕\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"匕\",\"pinyin\":\"bǐ\",\"label\":\"dagger; ladle\"}]},\"几\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"几\",\"pinyin\":\"jǐ\",\"label\":\"how many; small table\"}]},\"九\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"九\",\"pinyin\":\"jiǔ\",\"label\":\"nine\"}]},\"刁\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"刁\",\"pinyin\":\"diāo\",\"label\":\"cunning; artful\"}]},\"了\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"了\",\"pinyin\":\"le \/ liǎo\",\"label\":\"completed (particle); finish\"}]},\"刀\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"刀\",\"pinyin\":\"dāo\",\"label\":\"knife; blade\"}]},\"力\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"力\",\"pinyin\":\"lì\",\"label\":\"power; strength\"}]},\"乃\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"乃\",\"pinyin\":\"nǎi\",\"label\":\"be; thus; therefore\"}]},\"又\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"又\",\"pinyin\":\"yòu\",\"label\":\"again; also; right hand\"}]},\"三\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"三\",\"pinyin\":\"sān\",\"label\":\"three\"}]},\"干\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"干\",\"pinyin\":\"gān \/ gàn\",\"label\":\"dry; shield; do\/work\"}]},\"于\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"于\",\"pinyin\":\"yú\",\"label\":\"at; in; to; surname\"}]},\"工\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"工\",\"pinyin\":\"gōng\",\"label\":\"work; labor; craft\"}]},\"土\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"土\",\"pinyin\":\"tǔ\",\"label\":\"earth; soil; land\"}]},\"士\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"士\",\"pinyin\":\"shì\",\"label\":\"scholar; soldier\"}]},\"才\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"才\",\"pinyin\":\"cái\",\"label\":\"talent; only then\"}]},\"下\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"下\",\"pinyin\":\"xià\",\"label\":\"down; below; next\"}]},\"寸\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"寸\",\"pinyin\":\"cùn\",\"label\":\"inch; tiny\"}]},\"大\":{\"visual_label\":\"Big Person\",\"story\":\"A person dangling (dà) arms stretched out wide looking big\",\"pieces\":[{\"component_index\":16,\"piece\":\"人\",\"pinyin\":\"rén\",\"label\":\"person\"},{\"component_index\":1,\"piece\":\"一\",\"pinyin\":\"yī\",\"label\":\"one\"}]},\"丈\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"丈\",\"pinyin\":\"zhàng\",\"label\":\"ten feet; husband; elder\"}]},\"与\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"与\",\"pinyin\":\"yǔ\",\"label\":\"and; with; give\"}]},\"万\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"万\",\"pinyin\":\"wàn\",\"label\":\"ten thousand; myriad\"}]},\"上\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"上\",\"pinyin\":\"shàng\",\"label\":\"up; above; previous\"}]},\"小\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"小\",\"pinyin\":\"xiǎo\",\"label\":\"small; little\"}]},\"口\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"口\",\"pinyin\":\"kǒu\",\"label\":\"mouth; opening\"}]},\"山\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"山\",\"pinyin\":\"shān\",\"label\":\"mountain; hill\"}]},\"巾\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"巾\",\"pinyin\":\"jīn\",\"label\":\"towel; kerchief; cloth\"}]},\"千\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"千\",\"pinyin\":\"qiān\",\"label\":\"thousand\"}]},\"川\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"川\",\"pinyin\":\"chuān\",\"label\":\"river; plain\"}]},\"个\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"个\",\"pinyin\":\"gè\",\"label\":\"individual; general measure word\"}]},\"夕\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"夕\",\"pinyin\":\"xī\",\"label\":\"evening; dusk\"}]},\"久\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"久\",\"pinyin\":\"jiǔ\",\"label\":\"long (time)\"}]},\"么\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"么\",\"pinyin\":\"me \/ yāo\",\"label\":\"interrogative suffix; tiny\"}]},\"凡\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"凡\",\"pinyin\":\"fán\",\"label\":\"ordinary; every\"}]},\"丸\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"丸\",\"pinyin\":\"wán\",\"label\":\"pill; pellet; ball\"}]},\"及\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"及\",\"pinyin\":\"jí\",\"label\":\"reach; and\"}]},\"广\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"广\",\"pinyin\":\"guǎng\",\"label\":\"wide; broad; shelter\"}]},\"亡\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"亡\",\"pinyin\":\"wáng\",\"label\":\"die; flee; perish\"}]},\"门\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"门\",\"pinyin\":\"mén\",\"label\":\"door; gate\"}]},\"丫\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"丫\",\"pinyin\":\"yā\",\"label\":\"fork; bifurcation\"}]},\"义\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"义\",\"pinyin\":\"yì\",\"label\":\"righteousness; meaning\"}]},\"之\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"之\",\"pinyin\":\"zhī\",\"label\":\"of; it; go\"}]},\"尸\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"尸\",\"pinyin\":\"shī\",\"label\":\"corpse; body\"}]},\"己\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"己\",\"pinyin\":\"jǐ\",\"label\":\"self; 6th Heavenly Stem\"}]},\"已\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"已\",\"pinyin\":\"yǐ\",\"label\":\"already; stop\"}]},\"巳\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"巳\",\"pinyin\":\"sì\",\"label\":\"6th Earthly Branch\"}]},\"弓\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"弓\",\"pinyin\":\"gōng\",\"label\":\"bow (weapon); arch\"}]},\"子\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"子\",\"pinyin\":\"zǐ\",\"label\":\"child; son; seed\"}]},\"卫\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"卫\",\"pinyin\":\"wèi\",\"label\":\"guard; defend\"}]},\"也\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"也\",\"pinyin\":\"yě\",\"label\":\"also; too\"}]},\"女\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"女\",\"pinyin\":\"nǚ\",\"label\":\"woman; female\"}]},\"刃\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"刃\",\"pinyin\":\"rèn\",\"label\":\"blade; edge\"}]},\"飞\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"飞\",\"pinyin\":\"fēi\",\"label\":\"fly\"}]},\"习\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"习\",\"pinyin\":\"xí\",\"label\":\"practice; habit\"}]},\"叉\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"叉\",\"pinyin\":\"chā\",\"label\":\"fork; cross\"}]},\"马\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"马\",\"pinyin\":\"mǎ\",\"label\":\"horse\"}]},\"乡\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"乡\",\"pinyin\":\"xiāng\",\"label\":\"countryside; hometown\"}]},\"丰\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"丰\",\"pinyin\":\"fēng\",\"label\":\"abundant; lush\"}]},\"王\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"王\",\"pinyin\":\"wáng\",\"label\":\"king; monarch\"}]},\"开\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"开\",\"pinyin\":\"kāi\",\"label\":\"open; start\"}]},\"井\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"井\",\"pinyin\":\"jǐng\",\"label\":\"well (water)\"}]},\"天\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"天\",\"pinyin\":\"tiān\",\"label\":\"sky; heaven; day\"}]},\"夫\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"夫\",\"pinyin\":\"fū\",\"label\":\"husband; man\"}]},\"无\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"无\",\"pinyin\":\"wú\",\"label\":\"without; nothing\"}]},\"云\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"云\",\"pinyin\":\"yún\",\"label\":\"cloud; say\"}]},\"专\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"专\",\"pinyin\":\"zhuān\",\"label\":\"specialized; concentrated\"}]},\"丐\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"丐\",\"pinyin\":\"gài\",\"label\":\"beggar; beg\"}]},\"木\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"木\",\"pinyin\":\"mù\",\"label\":\"tree; wood\"}]},\"五\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"五\",\"pinyin\":\"wǔ\",\"label\":\"five\"}]},\"不\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"不\",\"pinyin\":\"bù\",\"label\":\"not; no\"}]},\"犬\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"犬\",\"pinyin\":\"quǎn\",\"label\":\"dog\"}]},\"太\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"太\",\"pinyin\":\"tài\",\"label\":\"too; extreme; highest\"}]},\"歹\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"歹\",\"pinyin\":\"dǎi\",\"label\":\"bad; evil\"}]},\"尤\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"尤\",\"pinyin\":\"yóu\",\"label\":\"especially; fault\"}]},\"车\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"车\",\"pinyin\":\"chē\",\"label\":\"vehicle; car; wheel\"}]},\"巨\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"巨\",\"pinyin\":\"jù\",\"label\":\"huge; gigantic\"}]},\"牙\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"牙\",\"pinyin\":\"yá\",\"label\":\"tooth; ivory\"}]},\"屯\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"屯\",\"pinyin\":\"tún\",\"label\":\"station; store up\"}]},\"戈\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"戈\",\"pinyin\":\"gē\",\"label\":\"dagger-axe; spear\"}]},\"互\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"互\",\"pinyin\":\"hù\",\"label\":\"mutual; each other\"}]},\"瓦\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"瓦\",\"pinyin\":\"wǎ\",\"label\":\"tile; earthenware\"}]},\"止\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"止\",\"pinyin\":\"zhǐ\",\"label\":\"stop; foot\"}]},\"少\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"少\",\"pinyin\":\"shǎo \/ shào\",\"label\":\"few\/little; young\"}]},\"曰\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"曰\",\"pinyin\":\"yuē\",\"label\":\"say; speak\"}]},\"日\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"日\",\"pinyin\":\"rì\",\"label\":\"sun; day\"}]},\"中\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"中\",\"pinyin\":\"zhōng\",\"label\":\"middle; center; China\"}]},\"贝\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"贝\",\"pinyin\":\"bèi\",\"label\":\"shell; money\"}]},\"内\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"内\",\"pinyin\":\"nèi\",\"label\":\"inside; inner\"}]},\"水\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"水\",\"pinyin\":\"shuǐ\",\"label\":\"water\"}]},\"见\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"见\",\"pinyin\":\"jiàn\",\"label\":\"see; meet\"}]},\"午\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"午\",\"pinyin\":\"wǔ\",\"label\":\"noon; 7th Earthly Branch\"}]},\"牛\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"牛\",\"pinyin\":\"niú\",\"label\":\"ox; cow; cattle\"}]},\"手\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"手\",\"pinyin\":\"shǒu\",\"label\":\"hand\"}]},\"气\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"气\",\"pinyin\":\"qì\",\"label\":\"air; gas; spirit\"}]},\"毛\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"毛\",\"pinyin\":\"máo\",\"label\":\"hair; fur; feather\"}]},\"壬\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"壬\",\"pinyin\":\"rén\",\"label\":\"9th Heavenly Stem\"}]},\"升\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"升\",\"pinyin\":\"shēng\",\"label\":\"rise; liter\"}]},\"夭\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"夭\",\"pinyin\":\"yāo\",\"label\":\"die young; tender\"}]},\"长\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"长\",\"pinyin\":\"cháng \/ zhǎng\",\"label\":\"long; grow\/chief\"}]},\"片\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"片\",\"pinyin\":\"piàn\",\"label\":\"slice; flat piece\"}]},\"斤\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"斤\",\"pinyin\":\"jīn\",\"label\":\"axe; half-kilogram (catty)\"}]},\"爪\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"爪\",\"pinyin\":\"zhuǎ \/ zhǎo\",\"label\":\"claw; talon\"}]},\"父\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"父\",\"pinyin\":\"fù\",\"label\":\"father\"}]},\"月\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"月\",\"pinyin\":\"yuè\",\"label\":\"moon; month\"}]},\"氏\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"氏\",\"pinyin\":\"shì\",\"label\":\"clan; surname\"}]},\"勿\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"勿\",\"pinyin\":\"wù\",\"label\":\"do not\"}]},\"丹\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"丹\",\"pinyin\":\"dān\",\"label\":\"red; cinnabar; pellet\"}]},\"乌\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"乌\",\"pinyin\":\"wū\",\"label\":\"crow; black; dark\"}]},\"六\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"六\",\"pinyin\":\"liù\",\"label\":\"six\"}]},\"文\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"文\",\"pinyin\":\"wén\",\"label\":\"language; script; culture\"}]},\"方\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"方\",\"pinyin\":\"fāng\",\"label\":\"square; direction; method\"}]},\"火\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"火\",\"pinyin\":\"huǒ\",\"label\":\"fire\"}]},\"为\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"为\",\"pinyin\":\"wèi \/ wéi\",\"label\":\"for; act as\/be\"}]},\"斗\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"斗\",\"pinyin\":\"dǒu \/ dòu\",\"label\":\"ladle\/peck; fight\"}]},\"户\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"户\",\"pinyin\":\"hù\",\"label\":\"door; household\"}]},\"心\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"心\",\"pinyin\":\"xīn\",\"label\":\"heart; mind\"}]},\"尺\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"尺\",\"pinyin\":\"chǐ\",\"label\":\"ruler; Chinese foot\"}]},\"丑\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"丑\",\"pinyin\":\"chǒu\",\"label\":\"ugly; clown; 2nd Earthly Branch\"}]},\"巴\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"巴\",\"pinyin\":\"bā\",\"label\":\"cling to; hope; palm\"}]},\"办\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"办\",\"pinyin\":\"bàn\",\"label\":\"do; manage; handle\"}]},\"予\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"予\",\"pinyin\":\"yǔ\",\"label\":\"give; grant\"}]},\"书\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"书\",\"pinyin\":\"shū\",\"label\":\"book; write\"}]},\"玉\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"玉\",\"pinyin\":\"yù\",\"label\":\"jade\"}]},\"未\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"未\",\"pinyin\":\"wèi\",\"label\":\"not yet; 8th Earthly Branch\"}]},\"末\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"末\",\"pinyin\":\"mò\",\"label\":\"end; tip; powder\"}]},\"击\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"击\",\"pinyin\":\"jī\",\"label\":\"hit; strike\"}]},\"正\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"正\",\"pinyin\":\"zhèng\",\"label\":\"upright; straight; correct\"}]},\"甘\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"甘\",\"pinyin\":\"gān\",\"label\":\"sweet; willing\"}]},\"世\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"世\",\"pinyin\":\"shì\",\"label\":\"world; generation; era\"}]},\"本\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"本\",\"pinyin\":\"běn\",\"label\":\"root; origin; book\"}]},\"术\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"术\",\"pinyin\":\"shù\",\"label\":\"art; skill; technique\"}]},\"丙\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"丙\",\"pinyin\":\"bǐng\",\"label\":\"third; 3rd Heavenly Stem\"}]},\"石\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"石\",\"pinyin\":\"shí\",\"label\":\"stone; rock\"}]},\"戊\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"戊\",\"pinyin\":\"wù\",\"label\":\"5th Heavenly Stem\"}]},\"龙\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"龙\",\"pinyin\":\"lóng\",\"label\":\"dragon\"}]},\"平\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"平\",\"pinyin\":\"píng\",\"label\":\"flat; level; peaceful\"}]},\"东\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"东\",\"pinyin\":\"dōng\",\"label\":\"east\"}]},\"卡\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"卡\",\"pinyin\":\"kǎ \/ qiǎ\",\"label\":\"card; block\/clip\"}]},\"凸\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"凸\",\"pinyin\":\"tū\",\"label\":\"convex; protruding\"}]},\"业\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"业\",\"pinyin\":\"yè\",\"label\":\"business; industry; profession\"}]},\"目\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"目\",\"pinyin\":\"mù\",\"label\":\"eye; item\"}]},\"且\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"且\",\"pinyin\":\"qiě\",\"label\":\"moreover; for the time being\"}]},\"甲\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"甲\",\"pinyin\":\"jiǎ\",\"label\":\"first; armor; shell\"}]},\"申\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"申\",\"pinyin\":\"shēn\",\"label\":\"explain; extend; 9th Earthly Branch\"}]},\"电\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"电\",\"pinyin\":\"diàn\",\"label\":\"electricity; lightning\"}]},\"田\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"田\",\"pinyin\":\"tián\",\"label\":\"field; farmland\"}]},\"由\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"由\",\"pinyin\":\"yóu\",\"label\":\"from; reason; allow\"}]},\"史\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"史\",\"pinyin\":\"shǐ\",\"label\":\"history\"}]},\"央\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"央\",\"pinyin\":\"yāng\",\"label\":\"center; entreat\"}]},\"冉\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"冉\",\"pinyin\":\"rǎn\",\"label\":\"gradually; surname\"}]},\"皿\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"皿\",\"pinyin\":\"mǐn\",\"label\":\"dish; vessel\"}]},\"凹\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"凹\",\"pinyin\":\"āo\",\"label\":\"concave; hollow\"}]},\"四\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"四\",\"pinyin\":\"sì\",\"label\":\"four\"}]},\"生\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"生\",\"pinyin\":\"shēng\",\"label\":\"life; give birth; raw\"}]},\"矢\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"矢\",\"pinyin\":\"shǐ\",\"label\":\"arrow; vow\"}]},\"失\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"失\",\"pinyin\":\"shī\",\"label\":\"lose; miss\"}]},\"乍\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"乍\",\"pinyin\":\"zhà\",\"label\":\"first; suddenly\"}]},\"禾\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"禾\",\"pinyin\":\"hé\",\"label\":\"standing grain\"}]},\"丘\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"丘\",\"pinyin\":\"qiū\",\"label\":\"mound; hill\"}]},\"白\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"白\",\"pinyin\":\"bái\",\"label\":\"white; blank\"}]},\"斥\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"斥\",\"pinyin\":\"chì\",\"label\":\"reprimand; repel\"}]},\"瓜\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"瓜\",\"pinyin\":\"guā\",\"label\":\"melon; gourd\"}]},\"乎\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"乎\",\"pinyin\":\"hū\",\"label\":\"question\/exclamation particle\"}]},\"用\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"用\",\"pinyin\":\"yòng\",\"label\":\"use; employ\"}]},\"甩\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"甩\",\"pinyin\":\"shuǎi\",\"label\":\"fling; swing; throw\"}]},\"乐\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"乐\",\"pinyin\":\"lè \/ yuè\",\"label\":\"happy; music\"}]},\"匆\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"匆\",\"pinyin\":\"cōng\",\"label\":\"hurried; hasty\"}]},\"册\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"册\",\"pinyin\":\"cè\",\"label\":\"booklet; volume\"}]},\"鸟\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"鸟\",\"pinyin\":\"niǎo\",\"label\":\"bird\"}]},\"主\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"主\",\"pinyin\":\"zhǔ\",\"label\":\"host; master; main\"}]},\"立\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"立\",\"pinyin\":\"lì\",\"label\":\"stand; establish\"}]},\"半\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"半\",\"pinyin\":\"bàn\",\"label\":\"half\"}]},\"头\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"头\",\"pinyin\":\"tóu\",\"label\":\"head; top; first\"}]},\"必\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"必\",\"pinyin\":\"bì\",\"label\":\"must; certainly\"}]},\"永\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"永\",\"pinyin\":\"yǒng\",\"label\":\"forever; perpetual\"}]},\"民\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"民\",\"pinyin\":\"mín\",\"label\":\"people; folk\"}]},\"弗\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"弗\",\"pinyin\":\"fú\",\"label\":\"not (literary)\"}]},\"出\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"出\",\"pinyin\":\"chū\",\"label\":\"go out; produce\"}]},\"矛\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"矛\",\"pinyin\":\"máo\",\"label\":\"spear; lance\"}]},\"母\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"母\",\"pinyin\":\"mǔ\",\"label\":\"mother; female\"}]},\"耳\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"耳\",\"pinyin\":\"ěr\",\"label\":\"ear\"}]},\"亚\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"亚\",\"pinyin\":\"yà\",\"label\":\"inferior; second; Asia\"}]},\"臣\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"臣\",\"pinyin\":\"chén\",\"label\":\"minister; official; subject\"}]},\"吏\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"吏\",\"pinyin\":\"lì\",\"label\":\"official; minor functionary\"}]},\"再\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"再\",\"pinyin\":\"zài\",\"label\":\"again; once more\"}]},\"西\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"西\",\"pinyin\":\"xī\",\"label\":\"west\"}]},\"百\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"百\",\"pinyin\":\"bǎi\",\"label\":\"hundred\"}]},\"而\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"而\",\"pinyin\":\"ér\",\"label\":\"and; yet; but\"}]},\"页\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"页\",\"pinyin\":\"yè\",\"label\":\"page; leaf; head\"}]},\"夹\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"夹\",\"pinyin\":\"jiā\",\"label\":\"clamp; press from both sides\"}]},\"夷\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"夷\",\"pinyin\":\"yí\",\"label\":\"level; ancient eastern tribes\"}]},\"虫\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"虫\",\"pinyin\":\"chóng\",\"label\":\"insect; worm\"}]},\"曲\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"曲\",\"pinyin\":\"qū \/ qǔ\",\"label\":\"bent\/crooked; tune\/song\"}]},\"肉\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"肉\",\"pinyin\":\"ròu\",\"label\":\"meat; flesh\"}]},\"年\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"年\",\"pinyin\":\"nián\",\"label\":\"year\"}]},\"朱\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"朱\",\"pinyin\":\"zhū\",\"label\":\"vermilion; bright red\"}]},\"臼\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"臼\",\"pinyin\":\"jiù\",\"label\":\"mortar (for pounding)\"}]},\"自\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"自\",\"pinyin\":\"zì\",\"label\":\"self; from\"}]},\"血\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"血\",\"pinyin\":\"xuè\",\"label\":\"blood\"}]},\"囟\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"囟\",\"pinyin\":\"xìn\",\"label\":\"fontanelle (skull top)\"}]},\"舟\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"舟\",\"pinyin\":\"zhōu\",\"label\":\"boat; vessel\"}]},\"亦\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"亦\",\"pinyin\":\"yì\",\"label\":\"also; too\"}]},\"衣\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"衣\",\"pinyin\":\"yī\",\"label\":\"clothing; garment\"}]},\"产\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"产\",\"pinyin\":\"chǎn\",\"label\":\"give birth; produce; property\"}]},\"亥\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"亥\",\"pinyin\":\"hài\",\"label\":\"12th Earthly Branch\"}]},\"羊\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"羊\",\"pinyin\":\"yáng\",\"label\":\"sheep; goat\"}]},\"米\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"米\",\"pinyin\":\"mǐ\",\"label\":\"rice; meter\"}]},\"州\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"州\",\"pinyin\":\"zhōu\",\"label\":\"prefecture; state; islet\"}]},\"农\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"农\",\"pinyin\":\"nóng\",\"label\":\"agriculture; farming\"}]},\"严\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"严\",\"pinyin\":\"yán\",\"label\":\"strict; severe\"}]},\"求\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"求\",\"pinyin\":\"qiú\",\"label\":\"seek; request\"}]},\"甫\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"甫\",\"pinyin\":\"fǔ\",\"label\":\"just; courtesy name\"}]},\"更\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"更\",\"pinyin\":\"gēng \/ gèng\",\"label\":\"change; more\/even more\"}]},\"束\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"束\",\"pinyin\":\"shù\",\"label\":\"bind; bundle\"}]},\"两\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"两\",\"pinyin\":\"liǎng\",\"label\":\"two; both; tael\"}]},\"酉\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"酉\",\"pinyin\":\"yǒu\",\"label\":\"10th Earthly Branch; wine vessel\"}]},\"来\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"来\",\"pinyin\":\"lái\",\"label\":\"come\"}]},\"卤\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"卤\",\"pinyin\":\"lǔ\",\"label\":\"brine; stew in soy sauce\"}]},\"里\":{\"component_index\":382,\"character\":\"里\",\"pinyin\":\"lǐ\",\"tone\":\"3\",\"meaning\":\"inside \/ village\",\"is_256_atomic\":true,\"visual_label\":\"Field upon a cross\",\"story\":\"A field upon the earth is a little (lǐ)  inside village\",\"pieces\":[{\"component_index\":258,\"piece\":\"田\",\"pinyin\":\"tián\",\"label\":\"field\"},{\"component_index\":46,\"piece\":\"土\",\"pinyin\":\"tǔ\",\"label\":\"earth \/ soil\"}]},\"串\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"串\",\"pinyin\":\"chuàn\",\"label\":\"string together; skewer\"}]},\"我\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"我\",\"pinyin\":\"wǒ\",\"label\":\"I; me; self\"}]},\"身\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"身\",\"pinyin\":\"shēn\",\"label\":\"body; torso\"}]},\"囱\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"囱\",\"pinyin\":\"cōng\",\"label\":\"chimney; window\"}]},\"言\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"言\",\"pinyin\":\"yán\",\"label\":\"speech; words\"}]},\"羌\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"羌\",\"pinyin\":\"qiāng\",\"label\":\"Qiang ethnic group\"}]},\"弟\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"弟\",\"pinyin\":\"dì\",\"label\":\"younger brother\"}]},\"事\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"事\",\"pinyin\":\"shì\",\"label\":\"matter; affair; work\"}]},\"雨\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"雨\",\"pinyin\":\"yǔ\",\"label\":\"rain\"}]},\"果\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"果\",\"pinyin\":\"guǒ\",\"label\":\"fruit; result\"}]},\"垂\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"垂\",\"pinyin\":\"chuí\",\"label\":\"hang down; droop\"}]},\"秉\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"秉\",\"pinyin\":\"bǐng\",\"label\":\"grasp; hold\"}]},\"肃\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"肃\",\"pinyin\":\"sù\",\"label\":\"solemn; respectful\"}]},\"隶\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"隶\",\"pinyin\":\"lì\",\"label\":\"subordinate; scribe\"}]},\"承\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"承\",\"pinyin\":\"chéng\",\"label\":\"bear; undertake; inherit\"}]},\"革\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"革\",\"pinyin\":\"gé\",\"label\":\"leather; reform\"}]},\"柬\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"柬\",\"pinyin\":\"jiǎn\",\"label\":\"card; letter; select\"}]},\"面\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"面\",\"pinyin\":\"miàn\",\"label\":\"face; surface; noodles\"}]},\"重\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"重\",\"pinyin\":\"zhòng \/ chóng\",\"label\":\"heavy; repeat\"}]},\"鬼\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"鬼\",\"pinyin\":\"guǐ\",\"label\":\"ghost; spirit\"}]},\"禹\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"禹\",\"pinyin\":\"yǔ\",\"label\":\"Yu the Great (legendary ruler)\"}]},\"首\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"首\",\"pinyin\":\"shǒu\",\"label\":\"head; first\"}]},\"兼\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"兼\",\"pinyin\":\"jiān\",\"label\":\"simultaneous; double\"}]},\"象\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"象\",\"pinyin\":\"xiàng\",\"label\":\"elephant; appearance; image\"}]},\"鼠\":{\"visual_label\":\"label this\",\"story\":\"story this\",\"pieces\":[{\"component_index\":null,\"piece\":\"鼠\",\"pinyin\":\"shǔ\",\"label\":\"rat; mouse\"}]}}"
+}
+
+// End Data
+
+
+function detectTone(pinyinStr) {
+  if (!pinyinStr) return 0;
+  const primary = pinyinStr.split('/')[0].trim();
+  if (/[āēīōūǖ]/.test(primary)) return 1;
+  if (/[áéíóúǘ]/.test(primary)) return 2;
+  if (/[ǎěǐǒǔǚ]/.test(primary)) return 3;
+  if (/[àèìòùǜ]/.test(primary)) return 4;
+  return 0;
+}
+
+function normalizeTone(toneVal, pinyinStr) {
+  if (typeof toneVal === "number" && !Number.isNaN(toneVal)) return toneVal;
+  if (typeof toneVal === "string" && toneVal.trim() !== "") {
+    const parsed = Number(toneVal.trim());
+    if (!Number.isNaN(parsed)) return parsed;
+  }
+  return detectTone(pinyinStr);
+}
+
+function cleanLabelText(text, fallback = "Unlabelled in portal") {
+  if (!text || typeof text !== "string") return fallback;
+  const trimmed = text.trim();
+  if (!trimmed || trimmed.toLowerCase() === "label this" || trimmed.toLowerCase() === "story this") {
+    return fallback;
+  }
+  return trimmed;
+}
+
+function extractAtomsMap(rawData) {
+  if (!rawData) return {};
+
+  // Handle exported localStorage wrapper: { prs_atomic_captured_v2: "..." or {...} }
+  if (rawData.prs_atomic_captured_v2 !== undefined) {
+    const payload = typeof rawData.prs_atomic_captured_v2 === "string"
+      ? JSON.parse(rawData.prs_atomic_captured_v2)
+      : rawData.prs_atomic_captured_v2;
+    return payload || {};
+  }
+
+  // Handle 256 dataset wrapper: { atoms: { ... } }
+  if (rawData.atoms && typeof rawData.atoms === "object") {
+    return rawData.atoms;
+  }
+
+  // Handle direct { "char": { ... } } map
+  return rawData;
+}
+
+let ATOMS = {};
+
+(function normalizeDataset(rawData) {
+  const atomsMap = extractAtomsMap(rawData);
+
+  for (const [keyChar, entry] of Object.entries(atomsMap)) {
+    if (!entry || typeof entry !== "object") continue;
+    const char = (entry.character && entry.character.trim()) ? entry.character.trim() : keyChar.trim();
+    if (!char) continue;
+
+    const piecesList = Array.isArray(entry.pieces) ? entry.pieces : [];
+    const visual_pieces = [];
+    const component_pinyin = {};
+    const component_meanings = {};
+
+    piecesList.forEach(p => {
+      if (!p || !p.piece) return;
+      const pieceChar = p.piece.trim();
+      if (!pieceChar) return;
+      visual_pieces.push(pieceChar);
+      component_pinyin[pieceChar] = (p.pinyin && p.pinyin.trim()) ? p.pinyin.trim() : "--";
+      component_meanings[pieceChar] = cleanLabelText(p.label, "Unlabelled piece");
+    });
+
+    if (visual_pieces.length === 0) {
+      visual_pieces.push(char);
+      component_pinyin[char] = (entry.pinyin && entry.pinyin.trim()) ? entry.pinyin.trim() : "--";
+      component_meanings[char] = cleanLabelText(entry.label || entry.meaning, "Unlabelled atom");
+    }
+
+    const selfPiece = piecesList.find(p => p.piece === char) || piecesList[0] || {};
+    const mainPinyin = (entry.pinyin && entry.pinyin.trim())
+      ? entry.pinyin.trim()
+      : ((selfPiece.pinyin && selfPiece.pinyin.trim()) ? selfPiece.pinyin.trim() : "--");
+
+    const mainMeaning = cleanLabelText(
+      entry.meaning || entry.label || selfPiece.label,
+      "Unlabelled character"
+    );
+
+    const mainTone = normalizeTone(entry.tone, mainPinyin);
+
+    ATOMS[char] = {
+      character: char,
+      pinyin: mainPinyin,
+      tone: mainTone,
+      meaning: mainMeaning,
+      visual_pieces: visual_pieces,
+      component_pinyin: component_pinyin,
+      component_meanings: component_meanings
+    };
+  }
+})(RAW_CHARACTERNET_JSON);
+
+
+
+
+
+
+// ==========================================
+// 2. THE SQUEEZED FORM MAPPER
+// ==========================================
+const SQUEEZED_FORMS = {
+  '亻': '人', '朩': '木', '氵': '水', '扌': '手', '忄': '心', '讠': '言', '饣': '食', '钅': '金', '纟': '糸', '刂': '刀', '灬': '火'
+};
+
+
+// ==========================================
+// 3. THE COMPOUND RESOLVER
+// ==========================================
+const COMPOUND_MAP = {
+  '林': { pinyin: 'lín', tone: 2, meaning: 'forest', parts: ['木', '木'] },
+  '森': { pinyin: 'sēn', tone: 1, meaning: 'dense forest', parts: ['木', '木', '木'] },
+  '明': { pinyin: 'míng', tone: 2, meaning: 'bright', parts: ['日', '月'] },
+  '好': { pinyin: 'hǎo', tone: 3, meaning: 'good', parts: ['女', '子'] },
+  '男': { pinyin: 'nán', tone: 2, meaning: 'man', parts: ['田', '力'] }
+};
+
+
+// ==========================================
+// 4. THE LOOKUP LOGIC
+// ==========================================
+function lookup() {
+  const input = document.getElementById('charInput').value.trim();
+  const resultArea = document.getElementById('resultArea');
+  const error = document.getElementById('errorMsg');
+
+  resultArea.classList.add('hidden');
+  error.classList.add('hidden');
+
+  if (!input) return;
+
+  let displayData = {
+    character: input, pinyin: "--", tone: "--", meaning: "Unknown",
+    visual_pieces: [], component_pinyin: {}, component_meanings: {}
+  };
+
+  if (ATOMS[input]) {
+    displayData = ATOMS[input];
+  } 
+  else if (COMPOUND_MAP[input]) {
+    const compound = COMPOUND_MAP[input];
+    displayData.pinyin = compound.pinyin;
+    displayData.tone = compound.tone;
+    displayData.meaning = compound.meaning;
+    
+    compound.parts.forEach(rawPart => {
+      const cleanPart = SQUEEZED_FORMS[rawPart] || rawPart;
+      if (ATOMS[cleanPart]) {
+        displayData.visual_pieces.push(...ATOMS[cleanPart].visual_pieces);
+        Object.assign(displayData.component_pinyin, ATOMS[cleanPart].component_pinyin);
+        Object.assign(displayData.component_meanings, ATOMS[cleanPart].component_meanings);
+      } else {
+        displayData.visual_pieces.push(rawPart);
+        displayData.component_meanings[rawPart] = "Unknown component";
+      }
+    });
+  } 
+  else {
+    error.classList.remove('hidden');
+    return;
+  }
+
+  document.getElementById('resChar').textContent = displayData.character;
+  document.getElementById('resMeaning').textContent = displayData.meaning;
+  
+  // Handle the neutral tone display for 了
+  let toneDisplay = displayData.tone === 0 ? "Neutral" : `Tone ${displayData.tone}`;
+  document.getElementById('resPinyin').textContent = `${displayData.pinyin} · ${toneDisplay}`;
+
+  const tbody = document.getElementById('resTableBody');
+  tbody.innerHTML = ''; 
+
+  const pieceCounts = {};
+  displayData.visual_pieces.forEach(p => { pieceCounts[p] = (pieceCounts[p] || 0) + 1; });
+  const uniquePieces = [...new Set(displayData.visual_pieces)];
+
+  uniquePieces.forEach((piece) => {
+    const tr = document.createElement('tr');
+    
+    const tdVisual = document.createElement('td');
+    tdVisual.className = 'col-visual';
+    const spanIcon = document.createElement('span');
+    spanIcon.className = 'piece-icon';
+    spanIcon.setAttribute('lang', 'zh-CN');
+    spanIcon.textContent = piece;
+    tdVisual.appendChild(spanIcon);
+
+    const tdQty = document.createElement('td'); tdQty.className = 'col-qty'; tdQty.textContent = `${pieceCounts[piece]}x`;
+    const tdName = document.createElement('td'); tdName.className = 'col-name'; tdName.textContent = displayData.component_meanings[piece] || 'Unnamed component';
+    const tdPinyin = document.createElement('td'); tdPinyin.className = 'col-pinyin'; tdPinyin.textContent = displayData.component_pinyin[piece] || '--';
+
+    tr.appendChild(tdVisual); tr.appendChild(tdQty); tr.appendChild(tdName); tr.appendChild(tdPinyin);
+    tbody.appendChild(tr);
+  });
+
+  resultArea.classList.remove('hidden');
+}
+</script>
+
+</body>
+</html>
