@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>About CharacterNet -- Designed by Abraham</title>
+<style>
+  :root {
+    --ink: #111111;
+    --muted: #595959;
+    --accent: #004682;
+    --accent-hover: #003361;
+  }
+  body {
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    background: #f4f4f4;
+    color: var(--ink);
+    line-height: 1.6;
+    margin: 0;
+    padding: 40px 20px;
+    display: flex;
+    justify-content: center;
+  }
+
+  /* Skip Link (Invisible until keyboard Tab focus) */
+  .skip-link {
+    position: absolute;
+    left: -9999px;
+    top: 10px;
+    background: var(--ink);
+    color: #ffffff;
+    padding: 12px 20px;
+    font-size: 14px;
+    font-weight: 700;
+    text-transform: uppercase;
+    text-decoration: none;
+    z-index: 1000;
+  }
+  .skip-link:focus {
+    left: 10px;
+  }
+
+  /* Keyboard Focus Indicators */
+  a:focus-visible,
+  button:focus-visible {
+    outline: 3px solid var(--ink);
+    outline-offset: 3px;
+  }
+
+  .manual-page {
+    max-width: 900px;
+    width: 100%;
+    background: #ffffff;
+    border: 2px solid var(--ink);
+  }
+
+  /* Header */
+  .header-bar {
+    border-bottom: 2px solid var(--ink);
+    padding: 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 15px;
+  }
+  .brand h1 { font-size: 36px; font-weight: 900; letter-spacing: -1.5px; margin: 0 0 5px 0; text-transform: uppercase; }
+  .brand p { font-size: 12px; font-weight: 700; text-transform: uppercase; color: var(--muted); margin: 0; }
+  .nav-links a {
+    color: var(--ink);
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 700;
+    text-transform: uppercase;
+    border-bottom: 2px solid var(--ink);
+    margin-left: 20px;
+  }
+  .nav-links a:hover { color: var(--accent); border-color: var(--accent); }
+
+  /* Main Content */
+  .content-area { padding: 40px; }
+  
+  .hero-statement {
+    font-size: 28px;
+    font-weight: 900;
+    line-height: 1.2;
+    margin-top: 0;
+    margin-bottom: 40px;
+    padding-bottom: 20px;
+    border-bottom: 2px solid var(--ink);
+    text-align: center;
+  }
+
+  /* The Parallel Story Grid */
+  .parallel-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    margin-bottom: 40px;
+  }
+
+  .story-card {
+    flex: 1;
+    border: 2px solid var(--ink);
+    display: flex;
+    flex-direction: column;
+  }
+
+  .story-image {
+    border-bottom: 2px solid var(--ink);
+    background: #fafafa;
+    padding: 20px;
+    text-align: center;
+  }
+
+  .story-image img {
+    width: 100%;
+    max-width: 200px;
+    height: auto;
+    filter: grayscale(100%) contrast(120%);
+  }
+
+  .story-copy { padding: 25px; flex-grow: 1; }
+
+  .story-copy h3 {
+    font-size: 18px;
+    font-weight: 900;
+    text-transform: uppercase;
+    margin-bottom: 15px;
+    color: var(--accent);
+    margin-top: 0;
+  }
+
+  .story-copy p { font-size: 15px; margin-bottom: 15px; color: #222222; }
+  .story-copy strong { font-weight: 800; color: var(--ink); }
+
+  /* The Proof Box */
+  .proof-box {
+    background: #fafafa;
+    border: 2px solid var(--ink);
+    padding: 30px;
+    margin-bottom: 40px;
+  }
+  .proof-box h2 {
+    font-size: 20px; 
+    font-weight: 900; 
+    text-transform: uppercase; 
+    margin-top: 0; 
+    margin-bottom: 20px; 
+    border-bottom: 2px solid var(--ink); 
+    padding-bottom: 10px; 
+    display: inline-block;
+  }
+  .proof-box p { font-size: 16px; margin-bottom: 15px; color: #222222; }
+  .proof-box em { font-style: italic; color: #444444; font-size: 15px; }
+
+  /* The Handover */
+  .handover-box { margin-bottom: 40px; }
+  .handover-box h2 { font-size: 20px; font-weight: 900; text-transform: uppercase; margin-bottom: 15px; }
+  .handover-box p { font-size: 16px; margin-bottom: 15px; color: #222222; }
+
+  /* The Creator Card */
+  .creator-card {
+    border: 2px solid var(--ink);
+    padding: 30px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 20px;
+    background: #ffffff;
+  }
+  .creator-image {
+    width: 140px;
+    height: 140px;
+    border: 2px solid var(--ink);
+    object-fit: cover;
+    filter: grayscale(100%) contrast(120%);
+  }
+  .creator-quote { flex: 1; }
+  .creator-quote h2 { font-size: 20px; font-weight: 900; text-transform: uppercase; margin-bottom: 10px; margin-top: 0;}
+  .creator-quote p { font-size: 16px; font-style: italic; color: #333333; margin-bottom: 10px;}
+  .creator-quote .ai-quote { font-size: 14px; color: var(--muted); margin-top: 15px; border-top: 1px solid #cccccc; padding-top: 15px; }
+
+  /* CTA Sections */
+  .cta-primary {
+    text-align: center; 
+    padding: 40px 20px 20px 20px; 
+    border-top: 2px solid var(--ink); 
+    margin-top: 40px;
+  }
+  .cta-primary h2 {
+    font-size: 24px; 
+    font-weight: 900; 
+    text-transform: uppercase; 
+    margin-bottom: 15px; 
+    letter-spacing: 1px;
+  }
+  .cta-primary p {
+    font-size: 16px; 
+    color: var(--muted); 
+    margin-bottom: 25px; 
+    max-width: 500px; 
+    margin-left: auto; 
+    margin-right: auto;
+  }
+  .btn-primary {
+    display: inline-block; 
+    padding: 18px 32px; 
+    font-size: 16px; 
+    font-weight: 700; 
+    text-transform: uppercase; 
+    text-decoration: none; 
+    background: var(--ink); 
+    color: #ffffff; 
+    border: 2px solid var(--ink);
+  }
+  .btn-primary:hover { background: #333333; }
+
+  .cta-secondary {
+    border: 2px dashed var(--muted);
+    margin: 40px;
+    padding: 40px;
+    text-align: center;
+    background: #fafafa;
+  }
+  .cta-secondary h2 { font-size: 20px; font-weight: 900; text-transform: uppercase; margin-bottom: 15px; margin-top: 0;}
+  .cta-secondary p { font-size: 16px; color: var(--muted); margin-bottom: 25px; max-width: 500px; margin-left: auto; margin-right: auto; }
+  .btn-accent {
+    display: inline-block;
+    padding: 18px 32px;
+    font-size: 16px;
+    font-weight: 700;
+    text-transform: uppercase;
+    text-decoration: none;
+    background: var(--accent);
+    color: #ffffff;
+    border: 2px solid var(--ink);
+  }
+  .btn-accent:hover { background: var(--accent-hover); }
+
+  /* Footer */
+  .footer-bar {
+    border-top: 2px solid var(--ink);
+    padding: 20px;
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--muted);
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .footer-bar a { color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--ink); }
+
+  /* Desktop Side-by-Side */
+  @media (min-width: 800px) {
+    .parallel-grid { flex-direction: row; }
+    .creator-card { flex-direction: row; text-align: left; align-items: flex-start; }
+  }
+  @media (max-width: 768px) {
+    .nav-links a { margin-left: 0; margin-right: 15px; }
+    .content-area { padding: 20px; }
+    .cta-secondary { margin: 20px; }
+    .hero-statement { font-size: 22px; }
+  }
+</style>
+</head>
+<body>
+
+<a href="#main-content" class="skip-link">Skip to main content</a>
+
+<div class="manual-page">
+  
+  <header class="header-bar">
+    <div class="brand">
+      <h1>CHARACTERNET</h1>
+      <p>The Visual Atomic Periodic Table for Chinese Characters</p>
+    </div>
+    <nav class="nav-links" aria-label="Primary">
+      <a href="index.html">HOME</a>
+      <a href="app.html">LOOKUP TOOL</a>
+    </nav>
+  </header>
+
+  <main id="main-content">
+    <div class="content-area">
+      
+      <h2 class="hero-statement">
+        Strokes build Chinese characters on paper.<br>
+        Bricks build the image in memory.
+      </h2>
+
+      <div class="parallel-grid">
+        
+        <!-- Story 1: ImageNet -->
+        <article class="story-card">
+          <div class="story-image">
+            <img src="feifei.jpeg" alt="Black-and-white line portrait of AI researcher Fei-Fei Li">
+          </div>
+          <div class="story-copy">
+            <h3>1990s: Blind to the Image</h3>
+            <p>Computers in the 1990s were completely blind to what was in a picture. They could only see random colored dots, not a dog, a car, or a smiling face.</p>
+            <p>Then scientist Fei-Fei Li built ImageNet &mdash; a massive digital photo album of 14 million tagged pictures. By drawing bounding boxes around objects and tagging them, computers finally learned how to "see" the world.</p>
+            <p>ImageNet gave computers the visual vocabulary to recognize the physical world.</p>
+            <p><strong>Now, AI can look at a photo and tell you a story about it.</strong> It recognizes the objects, the scene, and the context &mdash; it can finally see.</p>
+          </div>
+        </article>
+
+        <!-- Story 2: CharacterNet -->
+        <article class="story-card">
+          <div class="story-image">
+            <img src="abraham.jpg" alt="Black-and-white line portrait of CharacterNet creator Abraham Praise">
+          </div>
+          <div class="story-copy">
+            <h3>2020s: Blind to the Character</h3>
+            <p>AI in the 2020s could read entire libraries, but it was blind to the visual puzzle of a Chinese character. When AI looks at a character, it can return its meaning and stroke order &mdash; yet it can't see the individual visual bricks the eye actually notices.</p>
+            <p>So, a broadcast engineer named Abraham Praise built CharacterNet &mdash; a big Lego box of China's official 256 foundational characters: the visual alphabet of the Chinese language. He tagged each one as a small visual brick, making the individual pieces easy to spot.</p>
+            <p><strong>Now, AI sees the visual pieces of a Chinese character</strong> &mdash; and assembling them into stories becomes intuitive.</p>
+          </div>
+        </article>
+
+      </div>
+
+      <!-- The Proof Box -->
+      <section class="proof-box" aria-labelledby="proof-heading">
+        <h2 id="proof-heading">The Engineer's Proof</h2>
+        <p><strong>I see pictures, not strokes.</strong></p>
+        <p>I see and remember things in pictures, not in strokes.</p>
+        <p>When I first tried learning Chinese the traditional way, I found myself forgetting what I had learned almost as quickly as I learned it. I could follow the strokes, but the characters simply wouldn't stick.</p>
+        <p>Then I had a thought: strokes are for writing characters on paper. But what if I looked at characters as puzzle pieces instead? A bit like LEGO bricks, where recognisable shapes snap together to build pictures that stay in your memory.</p>
+        <p>Take <strong lang="zh-CN">日</strong> (r&igrave;, sun). I remember it as a window frame through which I see the sun. Then I spot <strong lang="zh-CN">儿</strong>, a pair of little legs, underneath the frame.</p>
+        <p>And what about <strong lang="zh-CN">月</strong> (yu&egrave;, moon)? That's the moon I see through my window at night. Or, if you prefer a little visual mischief, it's simply the sun <strong lang="zh-CN">日</strong> standing on legs <strong lang="zh-CN">儿</strong>!</p>
+        <p><strong>Now we're having fun.</strong></p>
+        <p>Snap <strong lang="zh-CN">子</strong>, <strong lang="zh-CN">口</strong>, <strong lang="zh-CN">儿</strong> and <strong lang="zh-CN">丶</strong> together, and you have <strong lang="zh-CN">兔</strong> (t&ugrave;, rabbit). Or put one long eyebrow <strong lang="zh-CN">一</strong> above two eyelids <strong lang="zh-CN">冂</strong>, and suddenly you have someone looking rather beautiful: <strong lang="zh-CN">丽</strong> (l&igrave;, beautiful).</p>
+        <p>Here's another little visual joke.</p>
+        <p>Imagine a child <strong lang="zh-CN">子</strong> with long legs <strong lang="zh-CN">儿</strong> standing in front of an opening <strong lang="zh-CN">口</strong>, just about to jump down through it <strong lang="zh-CN">丶</strong>. What do you get? A rabbit: <strong lang="zh-CN">兔</strong>!</p>
+        <p>Now give that same child a pair of glasses <strong lang="zh-CN">&#11904;</strong> and an elephant costume. What do you get?</p>
+        <p>An elephant: <strong lang="zh-CN">象</strong> (xi&agrave;ng)!</p>
+        <p>Same kid. New outfit. Different animal. 😂</p>
+        <p>This is the fun of looking at Chinese characters as pictures built from smaller pieces. You don't have to start by memorising a collection of unfamiliar strokes. You can start by recognising shapes, playing with them and making up little stories that are easy to retrieve.</p>
+        <p>Think about LEGO. A child doesn't need to memorise the shape of every brick. They recognise the pieces, see how they fit together and start building.</p>
+        <p>Chinese characters can be approached in much the same way.</p>
+        <p>A stroke is a pencil movement &mdash; a line, a curve or a dot. A visual piece is something the eye can recognise and give a name to. And once those pieces become familiar, a complicated-looking character starts to look less like a mystery and more like a little construction waiting to be discovered.</p>
+        <p>That's my engineer's proof: give the eyes something recognisable, give the mind a story to hold on to, and remembering becomes a lot more fun.</p>
+        <p><strong>No endless memorising. Just picture it, retrieve the story, and let the character stick.</strong></p>
+      </section>
+
+      <!-- The Official Standard -->
+      <section class="proof-box" aria-labelledby="standard-heading">
+        <h2 id="standard-heading">The Official Standard Behind the Bricks</h2>
+        <p>The 256 bricks on this site are not my invention. They are the complete contents of <strong lang="zh-CN">《现代常用独体字表》</strong> (List of Commonly Used Modern Undecomposable Characters), part of the specification <strong lang="zh-CN">《现代常用独体字规范》</strong> &mdash; standard number <strong>GF 0013-2009</strong>.</p>
+        <p>It was issued by the <strong>Ministry of Education of the People's Republic of China</strong> and the <strong>State Language Commission</strong>, released on <strong>24 March 2009</strong> and implemented on <strong>1 July 2009</strong>. It is a <strong>recommended standard, not a mandatory one</strong>.</p>
+        <p><em>The 256 characters labeled here are precisely the full content of that official list.</em></p>
+      </section>
+
+      <!-- The Handover -->
+      <section class="handover-box" aria-labelledby="handover-heading">
+        <h2 id="handover-heading">IT'S ALL YOURS.</h2>
+        <p>Here, I hand over to you all 256 labeled components of the Chinese language. I call it the playful, visually decomposed Atomic Periodic Table of Chinese Characters. On their own, they are just raw visual pieces. But when you assemble them, you can build any Chinese word with total ease &mdash; sparking the kind of joyful discovery that makes memories stick for a lifetime.</p>
+      </section>
+
+      <!-- The Creator Card -->
+      <section class="creator-card" aria-labelledby="creator-heading">
+        <img src="abraham.jpg" alt="" class="creator-image">
+        <div class="creator-quote">
+          <h2 id="creator-heading">Designed by Abraham.</h2>
+          <p>"Built for visual learners. The labeled bricks are yours--100% free."</p>
+          <p class="ai-quote">"Snap the pieces together. Unlock the language playfully."</p>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- PRIMARY CTA: The Lookup Tool -->
+    <section class="cta-primary" aria-labelledby="cta-primary-heading">
+      <h2 id="cta-primary-heading">SEE THE PIECES FOR YOURSELF</h2>
+      <p>Type in a character and see the flat-pack visual atoms. It's completely free and open source.</p>
+      <a href="app.html" class="btn-primary">
+        TRY THE FREE LOOKUP TOOL →
+      </a>
+    </section>
+
+    <!-- SECONDARY CTA: PRS Funnel -->
+    <section class="cta-secondary" aria-labelledby="cta-secondary-heading">
+      <h2 id="cta-secondary-heading">READY TO ASSEMBLE?</h2>
+      <p>PRS Chinese is where you build and keep your personally crafted hilarious stories.</p>
+      <a href="https://prschinese.sg" target="_blank" rel="noopener noreferrer" class="btn-accent">
+        ASSEMBLE IN PRS CHINESE →
+      </a>
+    </section>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="footer-bar">
+    <div>© 2026 CHARACTERNET · CC BY 4.0</div>
+    <div>
+      <a href="https://github.com/prsframework-coder/CharacterNet" target="_blank" rel="noopener noreferrer">GITHUB DATASET</a> · 
+      <a href="https://prschinese.sg" target="_blank" rel="noopener noreferrer">PRS CHINESE</a>
+    </div>
+  </footer>
+
+</div>
+
+</body>
+</html>
