@@ -6,6 +6,7 @@
 - [PRS Chinese (同和明 PRS CHINESE)](https://www.prschinese.sg/): Interactive web application powered by CharacterNet where learners combine visual pieces, sound, and tone to build sticky memory stories.
 - [CharacterNet GitHub Repository](https://github.com/prsframework-coder/CharacterNet): Open-source visual decomposition dataset, JSON exports, and documentation.
 - [CharacterNet Docs](https://github.com/prsframework-coder/CharacterNet/tree/main/docs): Project documentation and methodology guides.
+- [Methodology](./methodology.md): Visual decomposition methodology, 256-atom architecture, and PRS learning rule.
 
 ## Dataset Schema & Methodology
 - **Active Dataset:** `PRS_Clean_Components-v7` covering 256 foundational atomic components (`is_256_atomic: true`), actively being labeled toward full completion.
