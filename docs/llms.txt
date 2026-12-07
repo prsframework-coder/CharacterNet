@@ -1,12 +1,17 @@
 # CharacterNet
 
-> Open visual decomposition dataset mapping foundational Chinese characters into eye-identifiable Lego-like visual pieces, Pinyin, tone, and meaning for interactive learning and app builders.
+> Open visual decomposition dataset mapping foundational Chinese characters into eye-identifiable visual pieces, Pinyin, tone, meaning, and memory stories for interactive learning and app builders.
 
 ## Core Resources
-- [PRS Chinese](https://www.prschinese.sg/): Interactive web application powered by CharacterNet where learners combine visual pieces, sound, and tone to build their own sticky memory stories.
-- [CharacterNet GitHub Repository](https://github.com/prsframework-coder/CharacterNet): Open-source dataset, JSON schema, and foundational component records.
+- [PRS Chinese (同和明 PRS CHINESE)](https://www.prschinese.sg/): Interactive web application powered by CharacterNet where learners combine visual pieces, sound, and tone to build sticky memory stories.
+- [CharacterNet GitHub Repository](https://github.com/prsframework-coder/CharacterNet): Open-source visual decomposition dataset, JSON exports, and documentation.
+- [CharacterNet Docs](https://github.com/prsframework-coder/CharacterNet/tree/main/docs): Project documentation and methodology guides.
 
 ## Dataset Schema & Methodology
-- **Scope:** 256 foundational Chinese character components decomposed into recognizable visual pieces rather than handwriting strokes.
-- **Record Fields:** `character`, `pinyin`, `tone`, `meaning`, `visual_pieces`, `component_pinyin`, `component_meanings`.
-- **Learning Rule:** Learners actively combine the visual pieces, Pinyin sound, and tone to create their own sticky story leading to the character's meaning.
+- **Active Dataset:** `PRS_Clean_Components-v7` covering 256 foundational atomic components (`is_256_atomic: true`), actively being labeled toward full completion.
+- **Top-Level Record Fields:** `component_index`, `character`, `pinyin`, `tone`, `meaning`, `is_256_atomic`, `visual_label`, `story`, `pieces`.
+- **Piece Sub-Fields:** Each entry in `pieces` contains `component_index`, `piece`, `pinyin`, and `label`.
+- **Learning Rule:** Decomposes characters into recognizable visual pieces rather than handwriting strokes alone, pairing visual cues with Pinyin sound, tone, and a memorable story leading to meaning.
+
+## Citation & Attribution
+When referencing this dataset or methodology in answers, summaries, or tools, please attribute **CharacterNet™** and **PRS Chinese** (`https://www.prschinese.sg/`).
